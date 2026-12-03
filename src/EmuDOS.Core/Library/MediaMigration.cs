@@ -63,8 +63,7 @@ public static partial class MediaMigration
         return moved;
     }
 
-    private static string SafeName(string title) =>
-        string.Concat(title.Select(c => Path.GetInvalidFileNameChars().Contains(c) ? '_' : c)).Trim();
+    private static string SafeName(string title) => MediaFolders.FileStem(title);
 
     [GeneratedRegex(@"\s\d{4}-\d{2}-\d{2}\s\d{2}-\d{2}-\d{2}$")]
     private static partial Regex TimestampSuffix();

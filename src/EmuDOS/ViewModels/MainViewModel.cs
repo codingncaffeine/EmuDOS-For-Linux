@@ -120,13 +120,12 @@ public sealed partial class MainViewModel : ObservableObject
     {
         try
         {
-            var s = _services.Settings;
+            // Only the app's own old default folders: a folder the user chose in Preferences is where
+            // they want captures to stay, so nothing is ever moved out of it.
             var p = _services.Paths;
-            var flatShots = string.IsNullOrWhiteSpace(s.ScreenshotFolder) ? p.ScreenshotsDir : s.ScreenshotFolder;
-            var flatVids = string.IsNullOrWhiteSpace(s.VideoFolder) ? p.VideosDir : s.VideoFolder;
             var marker = Path.Combine(p.DataRoot, ".media-migrated");
             var games = _services.Library.GetGames().Select(g => (g.Title, g.GameboxPath));
-            EmuDOS.Core.Library.MediaMigration.Run(marker, flatShots, flatVids, games);
+            EmuDOS.Core.Library.MediaMigration.Run(marker, p.ScreenshotsDir, p.VideosDir, games);
         }
         catch { /* migration is best-effort; capture already writes per-game */ }
     }

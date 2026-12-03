@@ -892,10 +892,13 @@ public partial class EmulatorWindow : Window, IEngineHost, IInputSource
             return;
         try
         {
-            var dir = new Core.Library.Gamebox(_instance.GameboxPath).ScreenshotsDir;
+            var services = ((App)Application.Current!).Services;
+            var dir = Core.Library.MediaFolders.ForCapture(services.Settings.ScreenshotFolder,
+                services.Paths.ScreenshotsDir, new Core.Library.Gamebox(_instance.GameboxPath).ScreenshotsDir);
             Directory.CreateDirectory(dir);
-            var path = Path.Combine(dir, $"{SafeName(_instance.Profile.Title)} {DateTime.Now:yyyy-MM-dd HH-mm-ss}.png");
+            var path = Path.Combine(dir, Core.Library.MediaFolders.FileName(_instance.Profile.Title, DateTime.Now, ".png"));
             _bitmap.Save(path, PngBitmapEncoderOptions.Default);
+            _log.Info($"Screenshot saved: {path}");
             ShowHint("Screenshot saved", 1.0);
         }
         catch (Exception ex)
@@ -917,6 +920,7 @@ public partial class EmulatorWindow : Window, IEngineHost, IInputSource
             Task.Run(() =>
             {
                 var path = recorder.Stop();
+                _log.Info(path is not null ? $"Recording saved: {path}" : $"Recording failed: {recorder.LastError}");
                 Dispatcher.UIThread.Post(() => ShowHint(path is not null ? "Video saved" : "Recording failed"));
             });
             return;
@@ -931,11 +935,11 @@ public partial class EmulatorWindow : Window, IEngineHost, IInputSource
             return;
         }
 
-        var dir = new Core.Library.Gamebox(_instance.GameboxPath).VideosDir;
-        Directory.CreateDirectory(dir);
-        var outPath = Path.Combine(dir, $"{SafeName(_instance.Profile.Title)} {DateTime.Now:yyyy-MM-dd HH-mm-ss}.mp4");
-
         var services = ((App)Application.Current!).Services;
+        var dir = Core.Library.MediaFolders.ForCapture(services.Settings.VideoFolder,
+            services.Paths.VideosDir, new Core.Library.Gamebox(_instance.GameboxPath).VideosDir);
+        var outPath = Path.Combine(dir, Core.Library.MediaFolders.FileName(_instance.Profile.Title, DateTime.Now, ".mp4"));
+
         _recorder = new Core.Media.RecordingService(ffmpeg);
         int dispW = (int)Screen.Bounds.Width & ~1, dispH = (int)Screen.Bounds.Height & ~1; // even dims for the encoder
         _recWidth = _frameWidth;
@@ -943,12 +947,13 @@ public partial class EmulatorWindow : Window, IEngineHost, IInputSource
         var error = _recorder.Start(outPath, _recWidth, _recHeight, _sampleRate, services.Settings.VideoQuality, dispW, dispH);
         if (error is not null)
         {
+            _log.Info($"Recording could not start ({outPath}): {error}");
             _recorder = null;
             ShowHint($"Couldn't record: {error}", 2.5);
             return;
         }
         RecIndicator.IsVisible = true;
-        ShowHint("Recording started — F9 to stop", 1.5);
+        ShowHint($"Recording started — {services.Settings.RecordKey switch { null or "" => "F9", var k => k }} to stop", 1.5);
     }
 
     // The bundled/downloaded ffmpeg if present, else the distro's ffmpeg on PATH (system tool on Linux).
@@ -1131,9 +1136,6 @@ public partial class EmulatorWindow : Window, IEngineHost, IInputSource
         ShowHint($"Fullscreen  —  {_fullscreenGesture} returns to a window", 2.5);
         _log.Info("Fullscreen on");
     }
-
-    private static string SafeName(string title) =>
-        string.Concat(title.Select(c => Path.GetInvalidFileNameChars().Contains(c) ? '_' : c)).Trim();
 
     private void ShowHint(string text, double seconds = 1.3)
     {

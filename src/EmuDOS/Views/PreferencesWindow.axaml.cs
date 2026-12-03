@@ -43,10 +43,14 @@ public partial class PreferencesWindow : Window
         SgdbKey.Text = services.Settings.SteamGridDbKey;
         Use3DBox.IsChecked = services.Settings.Use3DBoxes;
 
-        ScreenshotFolderBox.Text = string.IsNullOrWhiteSpace(services.Settings.ScreenshotFolder)
-            ? services.Paths.ScreenshotsDir : services.Settings.ScreenshotFolder;
-        VideoFolderBox.Text = string.IsNullOrWhiteSpace(services.Settings.VideoFolder)
-            ? services.Paths.VideosDir : services.Settings.VideoFolder;
+        // Empty = each game's own gamebox folder. The old global default counts as empty (earlier
+        // versions wrote it back verbatim), so it never masquerades as a folder the user chose.
+        ScreenshotFolderBox.Text = Core.Library.MediaFolders.IsChosen(services.Settings.ScreenshotFolder, services.Paths.ScreenshotsDir)
+            ? services.Settings.ScreenshotFolder : string.Empty;
+        VideoFolderBox.Text = Core.Library.MediaFolders.IsChosen(services.Settings.VideoFolder, services.Paths.VideosDir)
+            ? services.Settings.VideoFolder : string.Empty;
+        ScreenshotHelp.Text = $"Press {Display(services.Settings.ScreenshotKey, "F12")} in-game to capture a screenshot.";
+        RecordHelp.Text = $"Press {Display(services.Settings.RecordKey, "F9")} in-game to start/stop recording. Needs FFmpeg (your distro's ffmpeg package).";
         ScreenshotSizeBox.SelectedIndex = services.Settings.ScreenshotOriginalSize ? 0 : 1;
         VideoQualityBox.SelectedIndex = services.Settings.VideoQuality switch { "Low" => 0, "High" => 2, _ => 1 };
 

@@ -101,8 +101,11 @@ public partial class ManageGameWindow : Window
         }).ToList();
         Bind(StatesList, StatesEmpty, states);
 
-        Bind(ShotsList, ShotsEmpty, FileRows(_box.ScreenshotsDir, "*.png", thumb: true));
-        Bind(VideosList, VideosEmpty, FileRows(_box.VideosDir, "*.mp4", thumb: false));
+        var s = _services.Settings;
+        Bind(ShotsList, ShotsEmpty, FileRows(MediaFolders.ListForGame(s.ScreenshotFolder,
+            _services.Paths.ScreenshotsDir, _box.ScreenshotsDir, _title, ".png"), thumb: true));
+        Bind(VideosList, VideosEmpty, FileRows(MediaFolders.ListForGame(s.VideoFolder,
+            _services.Paths.VideosDir, _box.VideosDir, _title, ".mp4"), thumb: false));
         Bind(SavesList, SavesEmpty, LoadInGameSaves());
         LoadExtras();
     }
@@ -184,15 +187,8 @@ public partial class ManageGameWindow : Window
             .ToList();
     }
 
-    private static List<ManageRow> FileRows(string dir, string pattern, bool thumb)
-    {
-        if (!Directory.Exists(dir))
-            return new List<ManageRow>();
-        return Directory.EnumerateFiles(dir, pattern)
-            .OrderByDescending(f => File.GetLastWriteTimeUtc(f))
-            .Select(f => RowForFile(f, thumb))
-            .ToList();
-    }
+    private static List<ManageRow> FileRows(IEnumerable<string> files, bool thumb) =>
+        files.Select(f => RowForFile(f, thumb)).ToList();
 
     private static ManageRow RowForFile(string path, bool thumb)
     {

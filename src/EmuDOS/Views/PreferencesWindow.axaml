@@ -129,12 +129,12 @@
       <ScrollViewer VerticalScrollBarVisibility="Auto">
         <StackPanel Margin="22,18">
           <TextBlock Text="Screenshots" Theme="{StaticResource Heading}" Margin="0,0,0,4"/>
-          <TextBlock Theme="{StaticResource Muted}" Margin="0,0,0,10" Text="Press F12 in-game to capture a screenshot."/>
+          <TextBlock Name="ScreenshotHelp" Theme="{StaticResource Muted}" Margin="0,0,0,10" TextWrapping="Wrap"/>
 
           <TextBlock Text="Save folder" Theme="{StaticResource FieldLabel}"/>
           <DockPanel>
             <Button DockPanel.Dock="Right" Content="Browse…" Margin="8,0,0,0" Padding="14,5" Click="OnBrowseScreenshotFolder"/>
-            <TextBox Name="ScreenshotFolderBox"/>
+            <TextBox Name="ScreenshotFolderBox" Watermark="Each game's own folder (Manage → Screenshots)"/>
           </DockPanel>
 
           <TextBlock Text="Capture size" Theme="{StaticResource FieldLabel}" Margin="0,12,0,0"/>
@@ -146,13 +146,12 @@
           <Border Height="1" Background="{StaticResource BorderNormal}" Margin="0,22"/>
 
           <TextBlock Text="Video recording" Theme="{StaticResource Heading}" Margin="0,0,0,4"/>
-          <TextBlock Theme="{StaticResource Muted}" Margin="0,0,0,10"
-                     Text="Press F9 in-game to start/stop recording. Needs FFmpeg (your distro's ffmpeg package)."/>
+          <TextBlock Name="RecordHelp" Theme="{StaticResource Muted}" Margin="0,0,0,10" TextWrapping="Wrap"/>
 
           <TextBlock Text="Save folder" Theme="{StaticResource FieldLabel}"/>
           <DockPanel>
             <Button DockPanel.Dock="Right" Content="Browse…" Margin="8,0,0,0" Padding="14,5" Click="OnBrowseVideoFolder"/>
-            <TextBox Name="VideoFolderBox"/>
+            <TextBox Name="VideoFolderBox" Watermark="Each game's own folder (Manage → Videos)"/>
           </DockPanel>
 
           <TextBlock Text="Quality" Theme="{StaticResource FieldLabel}" Margin="0,12,0,0"/>

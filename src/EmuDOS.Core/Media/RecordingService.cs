@@ -16,6 +16,10 @@ public sealed class RecordingService(string ffmpegPath)
 
     public bool IsRecording { get; private set; }
 
+    /// <summary>Why the last <see cref="Stop"/> produced no file (ffmpeg's exit code and the tail of
+    /// its stderr, or the exception), for the log. Null after a success.</summary>
+    public string? LastError { get; private set; }
+
     private int _width, _height, _sampleRate;
     private int _outW, _outH; // encoded output size — the displayed (aspect-corrected) picture
     private string _outputPath = string.Empty, _videoRaw = string.Empty, _audioRaw = string.Empty;
@@ -123,6 +127,7 @@ public sealed class RecordingService(string ffmpegPath)
             _videoFile = null;
             _audioFile = null;
 
+            LastError = null;
             int fps = Math.Max(1, (int)Math.Round(_framesWritten / Math.Max(elapsed.TotalSeconds, 0.1)));
             bool ok = Encode(fps);
             try { File.Delete(_videoRaw); } catch { }
@@ -159,12 +164,19 @@ public sealed class RecordingService(string ffmpegPath)
                 CreateNoWindow = true,
                 RedirectStandardError = true,
             })!;
-            proc.StandardError.ReadToEnd();
+            var stderr = proc.StandardError.ReadToEnd();
             proc.WaitForExit();
-            return proc.ExitCode == 0 && File.Exists(_outputPath);
+            if (proc.ExitCode == 0 && File.Exists(_outputPath))
+                return true;
+            var tail = stderr.Trim();
+            if (tail.Length > 600)
+                tail = tail[^600..];
+            LastError = $"ffmpeg exited {proc.ExitCode} ({_framesWritten} frames): {tail}";
+            return false;
         }
-        catch
+        catch (Exception ex)
         {
+            LastError = $"ffmpeg could not run: {ex.Message}";
             return false;
         }
     }
