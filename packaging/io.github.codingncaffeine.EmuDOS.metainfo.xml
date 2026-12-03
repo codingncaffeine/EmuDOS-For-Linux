@@ -64,6 +64,11 @@
   </supports>
 
   <releases>
+    <release version="0.5.6" date="2026-12-03">
+      <description>
+        <p>Screenshots and recordings are saved to the folders chosen in Preferences.</p>
+      </description>
+    </release>
     <release version="0.5.5" date="2026-09-27">
       <description>
         <p>A built-in game catalog, smarter imports, folders of games, fullscreen, and packages that
