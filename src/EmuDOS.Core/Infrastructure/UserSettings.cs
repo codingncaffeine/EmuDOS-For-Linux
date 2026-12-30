@@ -102,6 +102,18 @@ public sealed class UserSettings
     /// the copy stored in the cloud repo; the same passphrase is needed on every PC that syncs.</summary>
     public string CloudEncryptionPassphrase { get; set; } = string.Empty;
 
+    // --- Library window. ---
+
+    /// <summary>Wood finish of the bookcase, by name (empty = the default).</summary>
+    public string ShelfFinish { get; set; } = string.Empty;
+
+    /// <summary>Size of the library window when it was last closed (0 = the default size).</summary>
+    public double WindowWidth { get; set; }
+
+    public double WindowHeight { get; set; }
+
+    public bool WindowMaximized { get; set; }
+
     // --- Updates. ---
 
     /// <summary>Check GitHub for a newer release on startup and surface it in the status bar.</summary>

@@ -42,6 +42,8 @@ public partial class PreferencesWindow : Window
         SsPass.Text = services.Settings.ScreenScraperPassword;
         SgdbKey.Text = services.Settings.SteamGridDbKey;
         Use3DBox.IsChecked = services.Settings.Use3DBoxes;
+        ShelfFinishBox.ItemsSource = Controls.ShelfFinish.All;
+        ShelfFinishBox.SelectedItem = Controls.ShelfFinish.Named(services.Settings.ShelfFinish);
 
         // Empty = each game's own gamebox folder. The old global default counts as empty (earlier
         // versions wrote it back verbatim), so it never masquerades as a folder the user chose.
@@ -330,6 +332,16 @@ public partial class PreferencesWindow : Window
         _services.Settings.VideoQuality = VideoQualityBox.SelectedIndex switch { 0 => "Low", 2 => "High", _ => "Medium" };
         _services.SettingsStore.Save(_services.Settings);
         Set(MediaStatus, "Saved.", Success);
+    }
+
+    private void OnShelfFinishChanged(object? sender, SelectionChangedEventArgs e)
+    {
+        if (ShelfFinishBox.SelectedItem is not Controls.ShelfFinish finish
+            || finish == Controls.ShelfFinish.Named(_services.Settings.ShelfFinish))
+            return;
+        _services.Settings.ShelfFinish = finish.Name;
+        _services.SettingsStore.Save(_services.Settings);
+        (Owner as MainWindow)?.ApplyShelfFinish();
     }
 
     private void OnToggle3DBoxes(object? sender, RoutedEventArgs e)

@@ -42,7 +42,7 @@ downloaded at runtime — no core is bundled.
 - **Bookshelf library** — your games as box art on a shelf; hover a box to preview its gameplay video
   in a retro monitor, and press <kbd>Ctrl</kbd>+<kbd>F</kbd> to search and filter. Drop a game (a folder,
   `.zip`, or CD image) or a whole folder of games to import them all; the status bar says what each
-  import found.
+  import found. The bookcase grows with the window, and you can choose its wood finish.
 - **2D & 3D box art** — downloaded automatically (ScreenScraper, with a SteamGridDB fallback); choose
   2D or 3D per game or library-wide, or drop in your own cover. Logos, marquees, maps and screenshots
   download from the Manage window's Extras tab.

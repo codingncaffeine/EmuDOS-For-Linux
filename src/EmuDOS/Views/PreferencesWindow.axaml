@@ -86,6 +86,12 @@
     <TabItem Header="Snaps">
       <ScrollViewer VerticalScrollBarVisibility="Auto">
         <StackPanel Margin="22,18">
+          <TextBlock Text="Bookshelf" Theme="{StaticResource Heading}" Margin="0,0,0,4"/>
+          <TextBlock Theme="{StaticResource Muted}" Margin="0,0,0,8" Text="Choose the wood finish for the shelf."/>
+          <ComboBox Name="ShelfFinishBox" Width="200" HorizontalAlignment="Left" SelectionChanged="OnShelfFinishChanged"/>
+
+          <Border Height="1" Background="{StaticResource BorderNormal}" Margin="0,22"/>
+
           <TextBlock Text="Box style" Theme="{StaticResource Heading}" Margin="0,0,0,4"/>
           <TextBlock Theme="{StaticResource Muted}" Margin="0,0,0,8"
                      Text="Show 3D box renders instead of flat 2D covers (where a 3D box has been downloaded). Right-click a game to override this for it alone."/>

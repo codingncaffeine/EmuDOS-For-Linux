@@ -5,7 +5,7 @@
         x:Class="EmuDOS.Views.MainWindow"
         x:DataType="vm:MainViewModel"
         Title="EmuDOS" Height="840" Width="1425"
-        MinWidth="1425" MaxWidth="1425"
+        MinWidth="845" MinHeight="400"
         CanResize="True"
         Icon="/Assets/emudos-linux.png"
         Background="{StaticResource BgPrimary}"
@@ -19,20 +19,12 @@
       <RowDefinition Height="Auto"/>
     </Grid.RowDefinitions>
 
-    <!-- The library: the bookcase, width locked, repeating vertically. The bookshelf fills at least
+    <!-- The library: the bookcase, as many bays as the window is wide, repeating vertically. The bookshelf fills at least
          the viewport (so empty shelves always show) and grows as games are added. -->
     <ScrollViewer Grid.Row="0" Name="Scroller"
                   VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
-      <Border Name="ShelfBg" Width="1425" HorizontalAlignment="Center" VerticalAlignment="Top"
+      <Border Name="ShelfBg" VerticalAlignment="Top" Background="Transparent"
               MinHeight="{Binding #Scroller.Bounds.Height}">
-        <Border.Background>
-          <!-- The bookcase repeats vertically on the exact 1425×671 calibration grid the ShelfPanel
-               lays boxes onto. In Avalonia, TileMode=Tile repeats the DestinationRect, so it MUST be
-               the absolute tile size (the WPF original used Viewport=0,0,1425,671 ViewportUnits=Absolute);
-               without it the brush draws a single image instead of repeating. -->
-          <ImageBrush Source="/Assets/bookshelf2.png" TileMode="Tile" Stretch="Fill"
-                      DestinationRect="0,0,1425,671" AlignmentX="Left" AlignmentY="Top"/>
-        </Border.Background>
         <Border.ContextMenu>
           <!-- Library-wide actions (right-click empty shelf space). -->
           <ContextMenu>
@@ -42,6 +34,8 @@
           </ContextMenu>
         </Border.ContextMenu>
 
+        <Panel>
+        <controls:ShelfBackground Name="Bookcase"/>
         <ItemsControl ItemsSource="{Binding Games}">
           <ItemsControl.ItemsPanel>
             <ItemsPanelTemplate>
@@ -85,6 +79,7 @@
             </DataTemplate>
           </ItemsControl.ItemTemplate>
         </ItemsControl>
+        </Panel>
       </Border>
     </ScrollViewer>
 

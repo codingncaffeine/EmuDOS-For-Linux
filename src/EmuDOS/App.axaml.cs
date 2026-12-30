@@ -55,6 +55,8 @@ public partial class App : Application
         var viewModel = new MainViewModel(Services);
         var window = new MainWindow { DataContext = viewModel };
         desktop.MainWindow = window;
+        window.RestoreSize();
+        window.ApplyShelfFinish();
         window.Show();
 
         base.OnFrameworkInitializationCompleted();

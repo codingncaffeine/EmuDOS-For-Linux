@@ -49,6 +49,36 @@ public partial class MainWindow : Window
         AddHandler(PointerPressedEvent, OnGlobalPointerPressed, RoutingStrategies.Tunnel);
     }
 
+    /// <summary>Show the bookcase in the wood finish chosen in Preferences.</summary>
+    public void ApplyShelfFinish() => Bookcase.Finish = ShelfFinish.Named(Services.Settings.ShelfFinish);
+
+    /// <summary>Reopen at the size the window had when it was last closed.</summary>
+    public void RestoreSize()
+    {
+        var settings = Services.Settings;
+        if (settings.WindowWidth >= MinWidth && settings.WindowHeight >= MinHeight)
+        {
+            Width = settings.WindowWidth;
+            Height = settings.WindowHeight;
+        }
+        if (settings.WindowMaximized)
+            WindowState = WindowState.Maximized;
+    }
+
+    protected override void OnClosing(WindowClosingEventArgs e)
+    {
+        base.OnClosing(e);
+        if (e.Cancel)
+            return;
+
+        var settings = Services.Settings;
+        settings.WindowMaximized = WindowState is WindowState.Maximized or WindowState.FullScreen;
+        if (WindowState == WindowState.Normal)
+            (settings.WindowWidth, settings.WindowHeight) = (ClientSize.Width, ClientSize.Height);
+        try { Services.SettingsStore.Save(settings); }
+        catch (Exception ex) { Services.SystemLog.Info($"Couldn't save the window size: {ex.Message}"); }
+    }
+
     private void OnGlobalPointerPressed(object? sender, PointerPressedEventArgs e) => _openCard?.Close();
 
     private MainViewModel? Vm => DataContext as MainViewModel;
