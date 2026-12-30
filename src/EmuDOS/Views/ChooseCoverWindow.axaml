@@ -1,0 +1,48 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:views="using:EmuDOS.Views"
+        x:Class="EmuDOS.Views.ChooseCoverWindow"
+        Title="Choose cover" Width="900" Height="680" MinWidth="520" MinHeight="400"
+        Background="{StaticResource BgPrimary}" WindowStartupLocation="CenterOwner"
+        Icon="/Assets/emudos-linux.png" KeyDown="OnKeyDown">
+  <DockPanel Margin="20">
+    <DockPanel DockPanel.Dock="Top" Margin="0,0,0,12">
+      <Button Name="SearchButton" DockPanel.Dock="Right" Content="Search" Click="OnSearch" Margin="10,0,0,0" Padding="18,6"/>
+      <TextBox Name="SearchBox" Padding="6,5" KeyDown="OnSearchKeyDown"
+               Background="{StaticResource BgSecondary}" Foreground="{StaticResource TextPrimary}"
+               BorderBrush="{StaticResource BorderNormal}" BorderThickness="1"/>
+    </DockPanel>
+
+    <DockPanel DockPanel.Dock="Bottom" Margin="0,14,0,0">
+      <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+        <Button Content="Cancel" Click="OnCancel" Padding="18,6"/>
+        <Button Name="UseButton" Content="Use this cover" Click="OnUse" IsEnabled="False" Margin="10,0,0,0"
+                Padding="18,6" Foreground="{StaticResource Accent}"/>
+      </StackPanel>
+      <TextBlock Name="StatusText" Foreground="{StaticResource TextSecondary}" VerticalAlignment="Center"
+                 TextWrapping="Wrap" Margin="0,0,12,0"/>
+    </DockPanel>
+
+    <ListBox Name="Covers" Background="{StaticResource BgSecondary}"
+             BorderBrush="{StaticResource BorderNormal}" BorderThickness="1"
+             ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+             SelectionChanged="OnSelectionChanged" DoubleTapped="OnUse">
+      <ListBox.ItemsPanel>
+        <ItemsPanelTemplate><WrapPanel/></ItemsPanelTemplate>
+      </ListBox.ItemsPanel>
+      <ListBox.ItemTemplate>
+        <DataTemplate x:DataType="views:CoverItem">
+          <StackPanel Width="140" Margin="2">
+            <Image Source="{Binding Picture}" Height="190" Stretch="Uniform" VerticalAlignment="Bottom"
+                   RenderOptions.BitmapInterpolationMode="HighQuality"/>
+            <TextBlock Text="{Binding Title}" Foreground="{StaticResource TextPrimary}" FontSize="12"
+                       TextAlignment="Center" TextTrimming="CharacterEllipsis" Margin="0,6,0,0"
+                       ToolTip.Tip="{Binding Title}"/>
+            <TextBlock Text="{Binding Source}" Foreground="{StaticResource TextSecondary}" FontSize="11"
+                       TextAlignment="Center"/>
+          </StackPanel>
+        </DataTemplate>
+      </ListBox.ItemTemplate>
+    </ListBox>
+  </DockPanel>
+</Window>

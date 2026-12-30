@@ -289,7 +289,7 @@ public partial class MainWindow : Window
         _hoverPlayer?.Stop();
     }
 
-    private static string SnapKeyFor(GameTile tile)
+    internal static string SnapKeyFor(GameTile tile)
     {
         var id = string.IsNullOrWhiteSpace(tile.Game.CanonicalId) ? tile.Title : tile.Game.CanonicalId!;
         return string.Concat(id.Select(c => Path.GetInvalidFileNameChars().Contains(c) ? '_' : c)).Trim();
@@ -360,6 +360,7 @@ public partial class MainWindow : Window
             menu.Items.Add(Item("🎮  Choose program…", () => ChooseProgram(tile, exeList)));
 
         menu.Items.Add(new Separator());
+        menu.Items.Add(Item("🎨  Choose cover…", () => _ = ChooseCoverAsync(tile)));
         menu.Items.Add(Item("🖼  Download box art", () => _ = Vm?.DownloadArtAsync(tile)));
         menu.Items.Add(Item("🧊  Download 3D box art", () => _ = Vm?.Download3DArtAsync(tile)));
         menu.Items.Add(Item("📁  Set box art from file…", () => _ = SetCustomArtAsync(tile)));
@@ -521,6 +522,12 @@ public partial class MainWindow : Window
     {
         var cleaned = new string(raw.Where(c => !Path.GetInvalidFileNameChars().Contains(c)).ToArray()).Trim();
         return cleaned.Length == 0 ? "disc" : cleaned;
+    }
+
+    private async Task ChooseCoverAsync(GameTile tile)
+    {
+        if (await ChooseCoverWindow.ShowAsync(this, Services.Art, tile.Title) is { } image)
+            Vm?.ChooseBoxArt(tile, image);
     }
 
     private async Task SetCustomArtAsync(GameTile tile)

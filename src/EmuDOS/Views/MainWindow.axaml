@@ -45,7 +45,7 @@
           <ItemsControl.ItemTemplate>
             <DataTemplate x:DataType="vm:GameTile">
               <!-- Box sized to the cover's real aspect, so art fills it with no brown letterbox;
-                   the placeholder shows only when there's no art. -->
+                   the title card shows only when there's no art. -->
               <Grid Width="{Binding BoxWidth}" Height="{Binding BoxHeight}"
                     Cursor="Hand" ToolTip.Tip="{Binding Title}" Background="Transparent"
                     PointerPressed="OnBoxPointerPressed"
@@ -57,13 +57,19 @@
                 <Grid.Effect>
                   <DropShadowEffect BlurRadius="7" OffsetX="0" OffsetY="3" Color="Black" Opacity="0.55"/>
                 </Grid.Effect>
-                <!-- Brown placeholder shows ONLY when there's no cover, so a 3D box's transparent
-                     corners reveal the shelf wood behind instead of a brown rectangle. -->
-                <Border Background="#D9B98A" CornerRadius="2" BorderBrush="#3A2A1C" BorderThickness="1"
+                <!-- The title card shows ONLY when there's no cover, so a 3D box's transparent corners
+                     reveal the shelf wood behind instead of a colored rectangle. -->
+                <Border Background="{Binding CardColor}" CornerRadius="2" BorderBrush="#66000000" BorderThickness="1"
                         IsVisible="{Binding !HasCover}">
-                  <TextBlock Text="{Binding Title}" TextWrapping="Wrap" TextAlignment="Center"
-                             Foreground="#2A1B10" FontSize="11" FontWeight="SemiBold" Margin="4"
-                             VerticalAlignment="Center"/>
+                  <Grid ColumnDefinitions="6,*">
+                    <Border Background="#40000000"/>
+                    <Border Grid.Column="1" Margin="4,5,5,5" BorderBrush="#99E9D5A6" BorderThickness="1">
+                      <Viewbox StretchDirection="DownOnly" Margin="3">
+                        <TextBlock Text="{Binding CardTitle}" Width="{Binding CardTextWidth}" TextWrapping="Wrap" TextAlignment="Center"
+                                   Foreground="#F4E8CC" FontSize="13" FontWeight="Bold"/>
+                      </Viewbox>
+                    </Border>
+                  </Grid>
                 </Border>
                 <Image Source="{Binding Cover}" Stretch="Fill"/>
                 <Border BorderBrush="#E03535" BorderThickness="3" CornerRadius="2" Background="#33E03535"

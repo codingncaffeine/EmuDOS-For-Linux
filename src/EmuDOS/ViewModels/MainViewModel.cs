@@ -514,6 +514,14 @@ public sealed partial class MainViewModel : ObservableObject
         }
     }
 
+    /// <summary>Set the cover the user picked, and show it even where the 3D box was shown before.</summary>
+    public void ChooseBoxArt(GameTile tile, byte[] imageBytes)
+    {
+        SetBoxArt(tile, imageBytes);
+        if (tile.Shows3D)
+            SetGameBoxStyle(tile, BoxStyle.TwoD);
+    }
+
     // Normalize whatever was dropped (JPG/GIF/BMP/…) to PNG so box-front.png is always a real PNG.
     // Avalonia's Bitmap.Save always writes PNG, so decode-then-save re-encodes any input format.
     private static byte[]? ToPng(byte[] bytes)
@@ -642,6 +650,74 @@ public sealed partial class MainViewModel : ObservableObject
         catch { /* rename is best-effort; the metadata still landed */ }
     }
 
+    /// <summary>Once per library: look up again every game that shows the same cover as a game with
+    /// another title, and replace its cover, 3D box, details and video. A game keeps what it has when no
+    /// other cover is found.</summary>
+    public async Task RepairSharedCoversAsync()
+    {
+        if (_services.Settings.SharedCoversRepaired)
+            return;
+
+        var tiles = Games.ToList();
+        var shared = await Task.Run(() => Core.Library.SharedCovers.Find(tiles, t => t.Title, t => t.BoxFrontPath));
+        var failed = 0;
+        var replaced = 0;
+        if (shared.Count > 0)
+        {
+            await Task.Run(_services.ArtCache.RemoveSharedCovers);
+            Report("Correcting covers shared by several games…", busy: true);
+            await RunArtBatchAsync(shared, async tile =>
+            {
+                try
+                {
+                    if (await ReplaceCoverAsync(tile))
+                        Interlocked.Increment(ref replaced);
+                }
+                catch (Exception ex)
+                {
+                    Interlocked.Increment(ref failed);
+                    _services.SystemLog.Info($"Shared covers: {tile.Title}: {ex.Message}");
+                }
+            }, static () => { });
+            ClearStatus();
+        }
+
+        _services.SystemLog.Info($"Shared covers: {shared.Count} games checked, {replaced} replaced, {failed} failed.");
+        if (failed > 0)
+            return; // offline or the service is down: try again at the next start
+        _services.Settings.SharedCoversRepaired = true;
+        _services.SettingsStore.Save(_services.Settings);
+    }
+
+    // Look a game up again and replace everything the old match brought. False when nothing changed.
+    private async Task<bool> ReplaceCoverAsync(GameTile tile)
+    {
+        var title = tile.Title;
+        var before = await File.ReadAllBytesAsync(tile.BoxFrontPath);
+        if (await _services.Art.FetchBoxFrontAsync(title, tile.MediaDir) is null)
+            return false;
+        _services.ArtCache.Stash(title, tile.BoxFrontPath);
+        var after = await File.ReadAllBytesAsync(tile.BoxFrontPath);
+        if (before.SequenceEqual(after))
+            return false;
+
+        if (tile.Has3D && await _services.Art.FetchBox3DAsync(title, tile.MediaDir) is null)
+            File.Delete(tile.Box3DPath); // it shows the other game
+        var video = Path.Combine(_services.Paths.SnapsDir, Views.MainWindow.SnapKeyFor(tile) + ".mp4");
+        if (File.Exists(video))
+            File.Delete(video);
+
+        var root = tile.Game.GameboxPath;
+        if (await _services.Art.FetchMetadataAsync(title) is { IsEmpty: false } md)
+        {
+            _services.Store.WriteMetadata(root, md);
+            _services.ArtCache.StashMetadata(title, Path.Combine(root, "metadata.json"));
+            AdoptCanonicalName(tile, root, md.Name);
+        }
+        OnUI(tile.LoadCover);
+        return true;
+    }
+
     public async Task FetchMissingArtAsync()
     {
         var pending = Games.Where(t => t.Cover is null).ToList();
@@ -676,6 +752,7 @@ public sealed partial class MainViewModel : ObservableObject
                 OnUI(() => Report($"Fetching box art… ({n} of {total})", busy: true));
         });
 
+        _services.SystemLog.Info($"Box art: {pending.Count(t => File.Exists(t.BoxFrontPath))} of {total} missing covers found.");
         ClearStatus();
     }
 

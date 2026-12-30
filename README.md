@@ -43,8 +43,9 @@ downloaded at runtime — no core is bundled.
   in a retro monitor, and press <kbd>Ctrl</kbd>+<kbd>F</kbd> to search and filter. Drop a game (a folder,
   `.zip`, or CD image) or a whole folder of games to import them all; the status bar says what each
   import found. The bookcase grows with the window, and you can choose its wood finish.
-- **2D & 3D box art** — downloaded automatically (ScreenScraper, with a SteamGridDB fallback); choose
-  2D or 3D per game or library-wide, or drop in your own cover. Logos, marquees, maps and screenshots
+- **2D & 3D box art** — downloaded automatically (ScreenScraper first, then the libretro thumbnail
+  collection, then SteamGridDB if you add a key); choose 2D or 3D per game or library-wide, pick
+  a cover from everything the sources have, or drop in your own. Logos, marquees, maps and screenshots
   download from the Manage window's Extras tab.
 - **Just-works launching** — a built-in catalog of popular games recognises them on import, starts the
   right program and applies known-good settings; it updates itself from each release. Everything is
@@ -195,8 +196,9 @@ EmuDOS stands on the work of others, with thanks. **Emulation** is the
 | [CommunityToolkit.Mvvm](https://github.com/CommunityToolkit/dotnet) | MVVM | MIT |
 
 Box art and manuals come from [ScreenScraper](https://www.screenscraper.fr/),
-[SteamGridDB](https://www.steamgriddb.com/), and the [Internet Archive](https://archive.org/) via their
-APIs. Full license texts in `NOTICES.txt`.
+the [libretro thumbnails](https://thumbnails.libretro.com/),
+[SteamGridDB](https://www.steamgriddb.com/), and the [Internet Archive](https://archive.org/). Full
+license texts in `NOTICES.txt`.
 
 This is a community Linux port of [EmuDOS](https://github.com/codingncaffeine/EmuDOS) by the same author.
 

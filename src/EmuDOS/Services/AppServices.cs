@@ -34,7 +34,10 @@ public sealed class AppServices
             Downloads.IsInstalled(AssetManifest.DosBoxPure) ? Downloads.InstalledPath(AssetManifest.DosBoxPure) : null));
         CatalogUpdater = new CatalogUpdater(Catalog, Downloads);
 
-        _screenScraperHttp = new HttpClient { Timeout = TimeSpan.FromSeconds(20) };
+        _screenScraperHttp = new HttpClient(new SocketsHttpHandler
+        {
+            AutomaticDecompression = System.Net.DecompressionMethods.All, // a series search is megabytes of JSON
+        }) { Timeout = TimeSpan.FromSeconds(60) };
         _screenScraperHttp.DefaultRequestHeaders.Add("User-Agent", "EmuDOS/1.0");
         SnapsLog = new AppLog(Paths, "snaps.log");
         SystemLog = new AppLog(Paths, "system.log");
@@ -121,6 +124,6 @@ public sealed class AppServices
             ? null
             : new SteamGridDbClient(_screenScraperHttp, Settings.SteamGridDbKey);
         Manuals = new ManualService(screenScraper, new ArchiveOrgManualClient(_screenScraperHttp));
-        return new ArtService(screenScraper, steamGridDb);
+        return new ArtService(screenScraper, new LibretroThumbnailsClient(_screenScraperHttp), steamGridDb);
     }
 }

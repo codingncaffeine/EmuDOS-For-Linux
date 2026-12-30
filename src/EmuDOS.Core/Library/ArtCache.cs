@@ -48,6 +48,22 @@ public sealed class ArtCache
         }
     }
 
+    /// <summary>Forget covers stored under several titles at once, with their details: they came from a
+    /// wrong match, and restoring them would bring it back. The right ones download again.</summary>
+    public void RemoveSharedCovers()
+    {
+        var covers = Directory.GetFiles(_dir, "*.png");
+        foreach (var cover in SharedCovers.Find(covers, p => Path.GetFileName(p), p => p))
+        {
+            try
+            {
+                File.Delete(cover);
+                File.Delete(Path.ChangeExtension(cover, ".meta.json"));
+            }
+            catch (IOException) { /* the cache is best-effort */ }
+        }
+    }
+
     /// <summary>Copy a gamebox's metadata.json into the cache (no-op if absent), so descriptive
     /// metadata survives deleting the game and is reused on re-import.</summary>
     public void StashMetadata(string title, string metadataFile)

@@ -102,6 +102,9 @@ public partial class App : Application
         // Check GitHub for a newer release and surface it in the bottom bar (best-effort, non-blocking).
         _ = viewModel.CheckForUpdatesAsync();
 
+        // Earlier versions could give a sequel the cover of another game in its series.
+        await viewModel.RepairSharedCoversAsync();
+
         // Backfill covers for anything already on the shelf without one.
         await viewModel.FetchMissingArtAsync();
 

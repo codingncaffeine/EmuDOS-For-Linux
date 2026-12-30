@@ -102,6 +102,9 @@ public sealed class UserSettings
     /// the copy stored in the cloud repo; the same passphrase is needed on every PC that syncs.</summary>
     public string CloudEncryptionPassphrase { get; set; } = string.Empty;
 
+    /// <summary>Whether covers that earlier versions gave to several games of a series were corrected.</summary>
+    public bool SharedCoversRepaired { get; set; }
+
     // --- Library window. ---
 
     /// <summary>Wood finish of the bookcase, by name (empty = the default).</summary>

@@ -2,9 +2,11 @@ namespace EmuDOS.Metadata;
 
 /// <summary>
 /// Fetches and stores box art for a game into its gamebox media folder. ScreenScraper is the
-/// primary source; SteamGridDB (when configured) is the fallback for games it doesn't have.
+/// primary source; the libretro thumbnail collection and SteamGridDB (when configured) fill in games
+/// it doesn't have.
 /// </summary>
-public sealed class ArtService(ScreenScraperClient screenScraper, SteamGridDbClient? steamGridDb = null)
+public sealed class ArtService(
+    ScreenScraperClient screenScraper, LibretroThumbnailsClient? libretro = null, SteamGridDbClient? steamGridDb = null)
 {
     public const string BoxFrontFileName = "box-front.png";
 
@@ -18,10 +20,29 @@ public sealed class ArtService(ScreenScraperClient screenScraper, SteamGridDbCli
     public async Task<string?> FetchBoxFrontAsync(
         string gameName, string mediaDir, CancellationToken cancellationToken = default)
     {
-        var bytes = await FromScreenScraperAsync(gameName, cancellationToken);
-        if (!IsUsable(bytes) && steamGridDb is not null)
-            bytes = await FromSteamGridDbAsync(gameName, cancellationToken);
+        byte[]? bytes = null;
+        HttpRequestException? unreachable = null;
+        foreach (var source in new Func<string, CancellationToken, Task<byte[]?>>[]
+                 { FromScreenScraperAsync, FromLibretroAsync, FromSteamGridDbAsync })
+        {
+            try
+            {
+                bytes = await source(gameName, cancellationToken);
+                if (IsUsable(bytes))
+                    break;
+            }
+            catch (TaskCanceledException ex) when (!cancellationToken.IsCancellationRequested)
+            {
+                unreachable = new HttpRequestException("The art service took too long to answer.", ex);
+            }
+            catch (HttpRequestException ex)
+            {
+                unreachable = ex; // the next source may answer
+            }
+        }
 
+        if (!IsUsable(bytes) && unreachable is not null)
+            throw unreachable; // "couldn't ask" is not "has none"
         if (!IsUsable(bytes))
             return null;
 
@@ -30,6 +51,26 @@ public sealed class ArtService(ScreenScraperClient screenScraper, SteamGridDbCli
         await File.WriteAllBytesAsync(path, bytes!, cancellationToken);
         return path;
     }
+
+    /// <summary>The searches for the cover picker, one per source, so that each can be shown as soon as it
+    /// answers.</summary>
+    public IReadOnlyList<Task<IReadOnlyList<CoverChoice>>> SearchCovers(string text, CancellationToken cancellationToken)
+    {
+        const int perSource = 30;
+        var searches = new List<Task<IReadOnlyList<CoverChoice>>>
+        {
+            Task.Run(() => screenScraper.ListCoversAsync(text, perSource, cancellationToken), cancellationToken),
+        };
+        if (libretro is not null)
+            searches.Add(Task.Run(() => libretro.ListCoversAsync(text, perSource, cancellationToken), cancellationToken));
+        if (steamGridDb is not null)
+            searches.Add(Task.Run(() => steamGridDb.ListCoversAsync(text, perSource, cancellationToken), cancellationToken));
+        return searches;
+    }
+
+    /// <summary>Download an image from the cover picker, or null when it can't be had.</summary>
+    public Task<byte[]?> DownloadCoverAsync(string url, CancellationToken cancellationToken = default) =>
+        screenScraper.DownloadAsync(url, cancellationToken);
 
     /// <summary>
     /// Fetch a game's 3D box render and save it as <c>box-3d.png</c> in <paramref name="mediaDir"/>.
@@ -100,9 +141,14 @@ public sealed class ArtService(ScreenScraperClient screenScraper, SteamGridDbCli
         return url is null ? null : await screenScraper.DownloadAsync(url, cancellationToken);
     }
 
+    private Task<byte[]?> FromLibretroAsync(string gameName, CancellationToken cancellationToken) =>
+        libretro?.FetchBoxFrontAsync(gameName, cancellationToken) ?? Task.FromResult<byte[]?>(null);
+
     private async Task<byte[]?> FromSteamGridDbAsync(string gameName, CancellationToken cancellationToken)
     {
-        var url = await steamGridDb!.FindBoxArtUrlAsync(gameName, cancellationToken);
+        if (steamGridDb is null)
+            return null;
+        var url = await steamGridDb.FindBoxArtUrlAsync(gameName, cancellationToken);
         return url is null ? null : await steamGridDb.DownloadAsync(url, cancellationToken);
     }
 

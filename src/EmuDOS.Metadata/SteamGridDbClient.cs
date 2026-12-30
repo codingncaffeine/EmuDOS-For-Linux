@@ -10,6 +10,10 @@ namespace EmuDOS.Metadata;
 /// </summary>
 public sealed class SteamGridDbClient(HttpClient http, string apiKey)
 {
+    // Games released later are mostly remakes that share a name with a DOS game: taken only when nothing
+    // else fits and the title is exactly the same.
+    private const long Year2001 = 978_307_200; // seconds since 1970
+
     private const string BaseUrl = "https://www.steamgriddb.com/api/v2/";
 
     /// <summary>True if the API key is accepted by SteamGridDB.</summary>
@@ -55,6 +59,33 @@ public sealed class SteamGridDbClient(HttpClient http, string apiKey)
         }
     }
 
+    /// <summary>The covers of the games that fit a search best.</summary>
+    public async Task<IReadOnlyList<CoverChoice>> ListCoversAsync(string text, int limit, CancellationToken cancellationToken = default)
+    {
+        const int games = 3;
+        using var found = await Get($"search/autocomplete/{Uri.EscapeDataString(text)}", cancellationToken);
+        found.EnsureSuccessStatusCode();
+        var best = (JsonNode.Parse(await found.Content.ReadAsStringAsync(cancellationToken))?["data"]?.AsArray() ?? [])
+            .Select(game => (Id: game?["id"]?.GetValue<int>(), Name: game?["name"]?.GetValue<string>() ?? "", Modern: IsModern(game)))
+            .Where(game => game.Id is not null)
+            .OrderByDescending(game => TitleMatcher.Score(text, game.Name) >= TitleMatcher.Accept)
+            .ThenBy(game => game.Modern)
+            .ThenByDescending(game => TitleMatcher.Score(text, game.Name))
+            .Take(games);
+
+        var covers = new List<CoverChoice>();
+        foreach (var (id, name, _) in best)
+        {
+            using var response = await Get($"grids/game/{id}?dimensions=600x900&types=static", cancellationToken);
+            if (!response.IsSuccessStatusCode)
+                continue;
+            foreach (var grid in JsonNode.Parse(await response.Content.ReadAsStringAsync(cancellationToken))?["data"]?.AsArray() ?? [])
+                if (grid?["url"]?.GetValue<string>() is { Length: > 0 } url)
+                    covers.Add(new CoverChoice("SteamGridDB", name, url, grid["thumb"]?.GetValue<string>() ?? url));
+        }
+        return covers.Take(limit).ToList();
+    }
+
     public async Task<byte[]?> DownloadAsync(string url, CancellationToken cancellationToken = default)
     {
         try
@@ -77,8 +108,18 @@ public sealed class SteamGridDbClient(HttpClient http, string apiKey)
             return null;
 
         var data = JsonNode.Parse(await response.Content.ReadAsStringAsync(cancellationToken))?["data"]?.AsArray();
-        return data is { Count: > 0 } ? data[0]?["id"]?.GetValue<int>() : null;
+        return data?
+            .Select(game => (Id: game?["id"]?.GetValue<int>(), Score: TitleMatcher.Score(name, game?["name"]?.GetValue<string>() ?? ""),
+                Modern: IsModern(game)))
+            .Where(game => game.Score >= (game.Modern ? 0.99 : TitleMatcher.Accept))
+            .OrderBy(game => game.Modern)
+            .ThenByDescending(game => game.Score)
+            .Select(game => game.Id)
+            .FirstOrDefault();
     }
+
+    private static bool IsModern(JsonNode? game) =>
+        game?["release_date"] is JsonValue date && date.TryGetValue<long>(out var seconds) && seconds >= Year2001;
 
     private Task<HttpResponseMessage> Get(string path, CancellationToken cancellationToken)
     {
