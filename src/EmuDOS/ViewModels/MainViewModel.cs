@@ -582,6 +582,26 @@ public sealed partial class MainViewModel : ObservableObject
         }
     }
 
+    public GameTile? TileFor(long gameId) => _allTiles.FirstOrDefault(t => t.Id == gameId);
+
+    /// <summary>Give a game a new title. The cover that belongs to it follows in the background.</summary>
+    public bool Rename(GameTile tile, string title)
+    {
+        try
+        {
+            var root = tile.Game.GameboxPath;
+            _services.Store.WriteProfile(root, _services.Store.ReadProfile(root) with { Title = title });
+            tile.RefreshFrom(_services.Library.UpsertFromGamebox(root));
+        }
+        catch (Exception ex)
+        {
+            Report($"Rename failed: {ex.Message}", busy: false);
+            return false;
+        }
+        _ = DownloadArtAsync(tile);
+        return true;
+    }
+
     /// <summary>Re-fetch box art for a single game (overwrites only on success).</summary>
     public async Task DownloadArtAsync(GameTile tile)
     {

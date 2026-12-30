@@ -30,6 +30,7 @@
           <ContextMenu>
             <MenuItem Header="Download missing art" Click="OnDownloadMissingArt"/>
             <MenuItem Header="Download 3D box art (all games)" Click="OnDownload3DArtAll"/>
+            <MenuItem Header="Library checkup…" Click="OnLibraryCheckup"/>
             <MenuItem Header="Preferences…" Click="OnPreferences"/>
           </ContextMenu>
         </Border.ContextMenu>

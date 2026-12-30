@@ -95,6 +95,12 @@ public partial class MainWindow : Window
         prefs.Show(this);
     }
 
+    private void OnLibraryCheckup(object? sender, RoutedEventArgs e)
+    {
+        if (Vm is not null)
+            new LibraryCheckupWindow(Vm, Services, tile => _ = LaunchGameAsync(tile)).Show(this);
+    }
+
     private async void OnDownloadMissingArt(object? sender, RoutedEventArgs e)
     {
         if (Vm is not null) await Vm.FetchMissingArtAsync();

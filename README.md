@@ -47,9 +47,12 @@ downloaded at runtime — no core is bundled.
   collection, then SteamGridDB if you add a key); choose 2D or 3D per game or library-wide, pick
   a cover from everything the sources have, or drop in your own. Logos, marquees, maps and screenshots
   download from the Manage window's Extras tab.
-- **Just-works launching** — a built-in catalog of popular games recognises them on import, starts the
+- **Just-works launching** — a built-in catalog of popular games recognizes them on import, starts the
   right program and applies known-good settings; it updates itself from each release. Everything is
   overridable per game and survives updates.
+- **Library checkup** — right-click the shelf to find wrong titles, second copies of a game, games that
+  still need to be installed, and entries that aren't games. Each one has a button that takes care of it,
+  and nothing changes until you click.
 - **Discs & Windows** — multi-disc games, disc swapping, and installing/booting a full Windows 9x.
 - **Roland MT-32** — drop the ROMs in and MT-32 games use them, with an on-screen dot-matrix LCD.
 - **Save states**, **screenshots/recording**, **mouse lock**, **fullscreen** (<kbd>Alt</kbd>+<kbd>Enter</kbd>,

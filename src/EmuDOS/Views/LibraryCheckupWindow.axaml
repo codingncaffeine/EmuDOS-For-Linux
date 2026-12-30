@@ -1,0 +1,44 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:meta="using:EmuDOS.Metadata"
+        x:Class="EmuDOS.Views.LibraryCheckupWindow"
+        Title="Library checkup" Width="760" Height="680" MinWidth="480" MinHeight="320"
+        Background="{StaticResource BgPrimary}" WindowStartupLocation="CenterOwner"
+        Icon="/Assets/emudos-linux.png" KeyDown="OnKeyDown">
+  <DockPanel Margin="20">
+    <DockPanel DockPanel.Dock="Bottom" Margin="0,14,0,0">
+      <Button DockPanel.Dock="Right" Content="Close" Click="OnClose" Padding="18,6"/>
+      <TextBlock Name="StatusText" Foreground="{StaticResource TextSecondary}" VerticalAlignment="Center"
+                 TextWrapping="Wrap" Margin="0,0,12,0"/>
+    </DockPanel>
+
+    <ScrollViewer HorizontalScrollBarVisibility="Disabled">
+      <ItemsControl Name="SectionList" Margin="0,0,14,0">
+        <ItemsControl.ItemTemplate>
+          <DataTemplate x:DataType="meta:CheckupSection">
+            <StackPanel Margin="0,0,0,24">
+              <TextBlock Text="{Binding Heading}" Foreground="{StaticResource TextPrimary}" FontSize="16" FontWeight="SemiBold"/>
+              <TextBlock Text="{Binding Explanation}" Foreground="{StaticResource TextSecondary}" TextWrapping="Wrap" Margin="0,4,0,8"/>
+              <ItemsControl ItemsSource="{Binding Rows}">
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate x:DataType="meta:CheckupRow">
+                    <Border Background="{StaticResource BgSecondary}" CornerRadius="4" Padding="12,8" Margin="0,0,0,6">
+                      <DockPanel>
+                        <Button DockPanel.Dock="Right" Content="{Binding Action}" Click="OnAction" Padding="14,5"
+                                Margin="12,0,0,0" VerticalAlignment="Center"/>
+                        <StackPanel VerticalAlignment="Center">
+                          <TextBlock Text="{Binding Title}" Foreground="{StaticResource TextPrimary}" TextTrimming="CharacterEllipsis"/>
+                          <TextBlock Text="{Binding Detail}" Foreground="{StaticResource TextSecondary}" FontSize="12" TextWrapping="Wrap"/>
+                        </StackPanel>
+                      </DockPanel>
+                    </Border>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+            </StackPanel>
+          </DataTemplate>
+        </ItemsControl.ItemTemplate>
+      </ItemsControl>
+    </ScrollViewer>
+  </DockPanel>
+</Window>
