@@ -64,6 +64,17 @@
   </supports>
 
   <releases>
+    <release version="0.5.7" date="2026-12-30">
+      <description>
+        <p>A resizable library, better covers, a library checkup, and more reliable cloud sync.</p>
+        <ul>
+          <li>The bookshelf fits any window size and comes in four wood finishes</li>
+          <li>Sequels get their own covers, and you can choose a cover yourself</li>
+          <li>The library checkup finds wrong titles, second copies, and games that still need to be installed</li>
+          <li>Cloud sync downloads save states and disc game saves, and the newest save always wins</li>
+        </ul>
+      </description>
+    </release>
     <release version="0.5.6" date="2026-12-03">
       <description>
         <p>Screenshots and recordings are saved to the folders chosen in Preferences.</p>
