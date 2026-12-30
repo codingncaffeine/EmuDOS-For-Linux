@@ -28,13 +28,22 @@ fi
 
 rm -rf "$OUT" && mkdir -p "$PUB"
 
-# Stale obj/ output can publish XAML that was never compiled; start every release from clean trees.
-rm -rf src/EmuDOS/bin src/EmuDOS/obj src/EmuDOS.Core/bin src/EmuDOS.Core/obj \
-       src/EmuDOS.Metadata/bin src/EmuDOS.Metadata/obj
+# Compile a copy in a temporary folder: the compiler records the folder it ran in, and a release must
+# not carry the path of someone's home. The copy leaves bin/ and obj/ behind, because stale obj/ output
+# can publish XAML that was never compiled.
+BUILD=$(mktemp -d "${TMPDIR:-/tmp}/emudos-build-XXXXXX")
+trap 'rm -rf "$BUILD"' EXIT
+tar -c --exclude=bin --exclude=obj --exclude='src/native/*/src-*' --exclude='src/native/*/*.tar.gz' \
+    Directory.Build.props nuget.config Assets src | tar -x -C "$BUILD"
 
 echo "── publish v$VER (self-contained linux-x64)"
-dotnet publish src/EmuDOS/EmuDOS.csproj -c Release -r linux-x64 \
-    --self-contained true -o "$PUB" -v q
+dotnet publish "$BUILD/src/EmuDOS/EmuDOS.csproj" -c Release -r linux-x64 \
+    --self-contained true -o "$PWD/$PUB" -v q
+
+if grep -laF -- "$PWD" "$PUB"/EmuDOS*; then
+    echo "!! the files above contain the path of the source folder: refusing to package them." >&2
+    exit 5
+fi
 
 # Native pieces built against an OLD glibc so the artifacts run on mainstream Debian/Ubuntu, not
 # just bleeding-edge distros (building on the host, e.g. Arch glibc 2.43, makes symbols like
