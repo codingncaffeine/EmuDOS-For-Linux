@@ -409,7 +409,7 @@ public partial class PreferencesWindow : Window
         var (count, revision) = await Task.Run(() => (_services.Catalog.Count, _services.Catalog.Revision));
         return count == 0
             ? "No games yet."
-            : $"Recognises {count} games (catalog revision {revision}).";
+            : $"Recognizes {count} games (catalog revision {revision}).";
     }
 
     private async void OnDownloadClick(object? sender, RoutedEventArgs e)
